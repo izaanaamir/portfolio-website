@@ -1,0 +1,125 @@
+---
+import { spans, orgs, metrics } from '../data/site';
+const work = spans.filter((s) => s.org !== 'edu');
+const edu = spans.filter((s) => s.org === 'edu');
+const yr = (s: string | null) => (s ? s.slice(0, 4) : 'now');
+const fmt = (s: string | null) => {
+  if (!s) return 'now';
+  const [y, m] = s.split('-').map(Number);
+  return new Date(y, m - 1).toLocaleString('en', { month: 'short', year: 'numeric' });
+};
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const rich = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+---
+<div class="sys wrap">
+  <nav class="rail" aria-label="Roles">
+    <ol>
+      {work.map((w) => (
+        <li style={`--c:${orgs[w.org].color}`}>
+          <a href={`#${w.id}`} data-rail={w.id}>
+            <span class="rail__yr">{yr(w.start)} – {yr(w.end)}</span>
+            <span class="rail__co">{w.where}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <div class="chapters">
+    {work.map((w, i) => (
+      <article class="chapter" id={w.id} data-scene style={`--c:${orgs[w.org].color}`} aria-labelledby={`${w.id}-h`}>
+        <div class="chapter__in">
+          <p class="chapter__when">{fmt(w.start)} – {fmt(w.end)}, {w.place}</p>
+          <h3 class="chapter__co" id={`${w.id}-h`}><i class="sq"></i>{w.where}</h3>
+          <p class="chapter__role">{w.title}</p>
+          <p class="chapter__sum">{w.summary}</p>
+          {i === 0 && (
+            <dl class="chapter__stats">
+              {metrics.slice(0, 2).map((m) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}
+            </dl>
+          )}
+          {w.impact && <ul class="impact">{w.impact.map((x) => <li set:html={rich(x)} />)}</ul>}
+          <ul class="chips" aria-label="Technologies">{w.stack.map((t) => <li>{t}</li>)}</ul>
+          {w.problem && (
+            <details class="how">
+              <summary>How the system works</summary>
+              <div class="how__body">
+                <p><strong>The problem.</strong> {w.problem}</p>
+                <p><strong>What I did.</strong> {w.approach}</p>
+                <p><strong>The result.</strong> {w.outcome}</p>
+              </div>
+            </details>
+          )}
+        </div>
+      </article>
+    ))}
+
+    <div class="edu">
+      <h3 class="edu__h">Education</h3>
+      <ul>
+        {edu.map((e) => (
+          <li><span class="edu__school">{e.where}</span><span>{e.title}</span><span class="muted">{fmt(e.start)} – {fmt(e.end)}</span></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .sys { display: grid; grid-template-columns: 11rem minmax(0, 34rem); gap: clamp(1.5rem, 4vw, 4rem); }
+  .rail { position: relative; }
+  .rail ol { position: sticky; top: 42vh; display: grid; gap: .25rem; border-left: 1px solid var(--rule-2); }
+  .rail a { display: grid; gap: .1rem; padding: .55rem 0 .55rem 1rem; margin-left: -1px; border-left: 2px solid transparent; text-decoration: none; color: var(--muted); transition: color .2s, border-color .2s; }
+  .rail a:hover { color: var(--ink); }
+  .rail a.is-active { color: var(--ink); border-left-color: var(--c); }
+  .rail__yr { font-size: .625rem; }
+  .rail__co { font-size: .75rem; font-weight: 600; }
+
+  .chapter { min-height: 100vh; display: grid; align-content: center; padding-block: 5rem; }
+  .chapter__in { display: grid; gap: 1.15rem; }
+  .chapter__when { font-size: .6875rem; color: var(--muted); }
+  .chapter__co { display: flex; align-items: center; gap: .9rem; font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.4rem); font-weight: 760; font-stretch: 112.5%; letter-spacing: -0.05em; line-height: 1; }
+  .sq { width: .32em; height: .32em; background: var(--c); flex: none; box-shadow: 0 0 20px var(--c); }
+  .chapter__role { color: var(--c); font-weight: 600; font-size: .8125rem; }
+  .chapter__sum { font-family: var(--serif); font-size: clamp(1.2rem, 1.05rem + .5vw, 1.45rem); line-height: 1.38; color: var(--ink); }
+  .chapter__stats { display: flex; gap: 2.5rem; margin: .4rem 0; }
+  .chapter__stats div { display: flex; flex-direction: column-reverse; gap: .2rem; }
+  .chapter__stats dd { margin: 0; font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); font-weight: 760; font-stretch: 112.5%; letter-spacing: -0.05em; line-height: 1; color: var(--c); }
+  .chapter__stats dt { font-size: .6875rem; color: var(--muted); max-width: 20ch; }
+  .impact { display: grid; gap: .75rem; font-family: var(--serif); font-size: 1.1rem; line-height: 1.42; color: var(--ink-2); }
+  .impact li { position: relative; padding-left: 1.3rem; }
+  .impact li::before { content: ''; position: absolute; left: 0; top: .62em; width: .55rem; height: 2px; background: var(--c); }
+  .how summary { cursor: pointer; width: fit-content; font-size: .75rem; color: var(--muted); list-style: none; padding: .45rem 0; border-bottom: 1px solid var(--rule-2); }
+  .how summary::-webkit-details-marker { display: none; }
+  .how summary::after { content: ' +'; }
+  .how[open] summary::after { content: ' –'; }
+  .how summary:hover { color: var(--ink); }
+  .how__body { display: grid; gap: .8rem; padding-top: 1rem; font-family: var(--serif); font-size: 1.05rem; line-height: 1.5; color: var(--muted); }
+  .how__body strong { color: var(--ink); }
+
+  .edu { padding-block: 2rem 0; display: grid; gap: .9rem; }
+  .edu__h { font-size: .75rem; font-weight: 600; color: var(--muted); }
+  .edu ul { display: grid; border-top: 1px solid var(--rule-2); }
+  .edu li { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: .25rem 1.5rem; padding: .9rem 0; border-bottom: 1px solid var(--rule); font-size: .75rem; }
+  .edu__school { font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .sys { grid-template-columns: minmax(0, 1fr); }
+    .rail { display: none; }
+    /* the architecture is drawn in the top of the screen; text starts below it */
+    .chapter { align-content: start; padding-top: 42vh; }
+    .chapter__in { padding: 1.25rem 0 0; background: linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), color-mix(in srgb, var(--bg) 92%, transparent) 3rem); }
+    .edu li { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-rail]')].map((a) => [a.dataset.rail!, a]));
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      links.forEach((a) => a.classList.remove('is-active'));
+      links.get(e.target.id)?.classList.add('is-active');
+    }
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  document.querySelectorAll('.chapter').forEach((c) => io.observe(c));
+</script>

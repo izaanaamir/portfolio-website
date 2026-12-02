@@ -1,0 +1,156 @@
+---
+import { person } from '../data/site';
+const actions = [
+  { id: 'work', label: 'Go to experience', hint: 'Section', href: '/#experience' },
+  { id: 'stack', label: 'Go to skills', hint: 'Section', href: '/#skills' },
+  { id: 'projects', label: 'Go to side projects', hint: 'Section', href: '/#repos' },
+  { id: 'contact', label: 'Go to contact', hint: 'Section', href: '/#contact' },
+  { id: 'copy', label: 'Copy email address', hint: 'E', run: 'copy-email' },
+  { id: 'mail', label: 'Write an email', hint: 'Opens your mail app', href: `mailto:${person.email}` },
+  { id: 'cv', label: 'Download CV', hint: 'D', href: person.cv, download: true },
+  { id: 'gh', label: 'Open GitHub', hint: 'github.com/izaanaamir', href: person.github, external: true },
+  { id: 'theme', label: 'Switch light or dark theme', hint: 'T', run: 'theme' },
+  { id: 'li', label: 'Open LinkedIn', hint: 'linkedin.com/in/izaanaamir', href: person.linkedin, external: true },
+];
+---
+<dialog class="pal" aria-label="Quick actions" data-palette data-email={person.email}>
+  <div class="pal__box">
+    <label class="sr-only" for="pal-q">Search actions</label>
+    <input id="pal-q" class="pal__q" type="text" placeholder="Search actions" autocomplete="off" spellcheck="false"
+      role="combobox" aria-expanded="true" aria-controls="pal-list" />
+    <ul id="pal-list" class="pal__list" role="listbox">
+      {actions.map((a) => (
+        <li role="option" id={`pal-${a.id}`} data-href={a.href} data-run={a.run}
+          data-download={a.download ? '' : undefined} data-external={a.external ? '' : undefined}
+          data-search={`${a.label} ${a.hint}`.toLowerCase()}>
+          <span>{a.label}</span><span class="pal__hint">{a.hint}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="pal__empty" hidden>No matching actions. Try “email” or “CV”.</p>
+    <p class="pal__foot small muted">Use the arrow keys to move, Enter to run, Esc to close.</p>
+  </div>
+</dialog>
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+
+<style>
+  .pal {
+    border: 0; padding: 0; background: transparent; color: var(--ink);
+    width: min(100% - 2rem, 34rem); margin: 12vh auto auto;
+  }
+  .pal::backdrop { background: rgb(8 14 26 / .45); backdrop-filter: blur(3px); }
+  .pal__box {
+    background: var(--bg-2); border: 1px solid var(--rule); border-radius: 0;
+    box-shadow: 0 24px 60px -20px rgb(8 14 26 / .45); overflow: hidden;
+  }
+  .pal__q {
+    width: 100%; border: 0; border-bottom: 1px solid var(--rule); background: transparent;
+    padding: 1.1rem 1.25rem; font: inherit; font-size: .9rem; color: var(--ink); outline: none;
+  }
+  .pal__list { max-height: 50vh; overflow: auto; padding: .4rem; }
+  .pal__list li {
+    display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
+    padding: .7rem .85rem; cursor: pointer; font-size: .8125rem;
+  }
+  .pal__list li[aria-selected='true'] { background: var(--ink); color: var(--bg); }
+  .pal__list li[aria-selected='true'] .pal__hint { color: inherit; opacity: .7; }
+  .pal__hint { font-size: .7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pal__empty { padding: 1rem 1.25rem; color: var(--muted); }
+  .pal__foot { padding: .7rem 1.25rem; border-top: 1px solid var(--rule); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 3rem; transform: translate(-50%, 1rem); opacity: 0;
+    background: var(--ink); color: var(--bg); padding: .7rem 1.1rem; font-size: .8rem; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-palette]')!;
+  const q = dlg.querySelector<HTMLInputElement>('.pal__q')!;
+  const items = [...dlg.querySelectorAll<HTMLLIElement>('.pal__list li')];
+  const empty = dlg.querySelector<HTMLElement>('.pal__empty')!;
+  const toastEl = document.querySelector<HTMLElement>('[data-toast]')!;
+  let active = 0;
+
+  const visible = () => items.filter((i) => !i.hidden);
+  function select(n: number) {
+    const v = visible();
+    if (!v.length) return;
+    active = (n + v.length) % v.length;
+    items.forEach((i) => i.setAttribute('aria-selected', 'false'));
+    v[active].setAttribute('aria-selected', 'true');
+    q.setAttribute('aria-activedescendant', v[active].id);
+    v[active].scrollIntoView({ block: 'nearest' });
+  }
+  function filter() {
+    const term = q.value.trim().toLowerCase();
+    items.forEach((i) => (i.hidden = !!term && !i.dataset.search!.includes(term)));
+    empty.hidden = visible().length > 0;
+    select(0);
+  }
+  function open() { q.value = ''; filter(); dlg.showModal(); q.focus(); }
+
+  let toastTimer: number | undefined;
+  function toast(msg: string) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+  (window as any).__toast = toast;
+
+  async function copyEmail() {
+    const email = dlg.dataset.email!;
+    try { await navigator.clipboard.writeText(email); toast('Email address copied'); }
+    catch { toast(email); }
+  }
+  (window as any).__copyEmail = copyEmail;
+
+  function run(li: HTMLLIElement) {
+    dlg.close();
+    const { href, run } = li.dataset;
+    if (run === 'copy-email') return copyEmail();
+    if (run === 'theme') return (window as any).__toggleTheme?.();
+        if (!href) return;
+    if (li.hasAttribute('download')) {
+      const a = Object.assign(document.createElement('a'), { href, download: 'Izaan Aamir CV.pdf' });
+      a.click();
+    } else if (li.hasAttribute('data-external')) window.open(href, '_blank', 'noopener');
+    else location.href = href;
+  }
+
+  q.addEventListener('input', filter);
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); select(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); select(active - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); const v = visible()[active]; if (v) run(v); }
+  });
+  items.forEach((li) => {
+    li.addEventListener('click', () => run(li));
+    li.addEventListener('mousemove', () => select(visible().indexOf(li)));
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+  document.querySelectorAll('[data-open-palette]').forEach((b) => b.addEventListener('click', open));
+  addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      dlg.open ? dlg.close() : open();
+    }
+  });
+  function downloadCv() {
+    const a = Object.assign(document.createElement('a'), { href: '/izaan-aamir-cv.pdf', download: 'Izaan Aamir CV.pdf' });
+    a.click();
+    toast('Downloading CV');
+  }
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || dlg.open) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, [contenteditable]')) return;
+    if (e.key === 'e' || e.key === 'E') copyEmail();
+    if (e.key === 'd' || e.key === 'D') downloadCv();
+    if (e.key === 't' || e.key === 'T') (window as any).__toggleTheme?.();
+  });
+  document.querySelectorAll('[data-copy-email]').forEach((b) => b.addEventListener('click', copyEmail));
+</script>

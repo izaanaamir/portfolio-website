@@ -1,0 +1,58 @@
+---
+import '../styles/global.css';
+import { person } from '../data/site';
+
+interface Props { title?: string; description?: string }
+const { title = `${person.name} | ${person.role}`, description = person.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? person.url).href;
+const og = new URL('/og.jpg', Astro.site ?? person.url).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  jobTitle: person.role,
+  url: person.url,
+  email: `mailto:${person.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Munich', addressCountry: 'DE' },
+  sameAs: [person.github, person.linkedin],
+  alumniOf: ['Bilkent University', 'Technical University of Munich'],
+  knowsAbout: ['Backend engineering', 'Distributed systems', 'Event-driven architecture', 'Python', 'Kubernetes', 'AWS', 'GCP'],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0d0c11" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f1f1f3" media="(prefers-color-scheme: light)" />
+    <script is:inline>
+      (function () {
+        var t;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

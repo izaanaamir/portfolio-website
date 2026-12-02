@@ -1,0 +1,170 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Background from '../components/Background.astro';
+import Systems from '../components/Systems.astro';
+import Skills from '../components/Skills.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import { person, metrics, projects } from '../data/site';
+const year = new Date().getFullYear();
+---
+<Base>
+  <Background />
+  <Header />
+  <main id="main">
+    <section class="hero" data-scene="0" aria-labelledby="hero-h">
+      <div class="wrap hero__in">
+        <h1 class="name" id="hero-h" data-ptext="name" aria-label={person.name}>
+          <span data-w>IZAAN</span> <span data-w>AAMIR</span>
+        </h1>
+        <div class="hero__foot">
+          <div class="hero__text">
+            <p class="muted hero__role">Software engineer in Munich, currently at Dexter Health. Open to new roles.</p>
+            <p class="hero__intro">{person.intro}</p>
+          </div>
+          <div class="hero__cmds">
+            <a class="cmd cmd--primary" href={person.cv} download="Izaan Aamir CV.pdf">Download CV <kbd class="key">D</kbd></a>
+            <button class="cmd" type="button" data-copy-email>Copy email <kbd class="key">E</kbd></button>
+            <a class="cmd" href={person.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+            <a class="cmd" href={person.github} target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <dl class="metrics">
+          {metrics.map((m) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}
+        </dl>
+      </div>
+    </section>
+
+    <section class="section section--sys" id="experience" aria-labelledby="exp-h">
+      <div class="wrap">
+        <div class="section__head">
+          <h2 class="h2" id="exp-h">Systems I’ve built</h2>
+          <p>Three companies, three architectures. As you scroll, the particles rebuild each system I worked on, with its data flowing through it.</p>
+        </div>
+      </div>
+      <Systems />
+    </section>
+
+    <section class="section" id="skills" data-scene="4" aria-labelledby="skills-h">
+      <div class="wrap">
+        <div class="section__head section__head--narrow">
+          <h2 class="h2" id="skills-h">What I work with</h2>
+          <p>Hover over a skill to see where I used it. Hiring? Paste your job description below to check the match.</p>
+        </div>
+        <Skills />
+      </div>
+    </section>
+
+    <section class="section" id="repos" data-scene="5" aria-labelledby="repos-h">
+      <div class="wrap repos">
+        <div class="section__head">
+          <h2 class="h2" id="repos-h">Side projects</h2>
+          <p>Systems I built outside work to go deep on real-time messaging, collaboration and serverless design.</p>
+        </div>
+        <ul class="repo-list">
+          {projects.map((p) => (
+            <li class="repo">
+              <h3 class="repo__name">{p.name}</h3>
+              <p class="repo__text">{p.text}</p>
+              <ul class="chips">{p.stack.map((t) => <li>{t}</li>)}</ul>
+              <a class="repo__link" href={p.url} target="_blank" rel="noopener">{p.url.replace('https://', '')}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" data-scene="6" aria-labelledby="contact-h">
+      <div class="wrap contact__in">
+        <h2 class="name name--hello" id="contact-h" data-ptext="hello" aria-label="Say hello">
+          <span data-w>SAY</span> <span data-w>HELLO</span>
+        </h2>
+        <p class="contact__lede">I’m open to software engineering roles. If you’re hiring, or want to talk about distributed systems, email is the fastest way to reach me.</p>
+        <a class="contact__mail" href={`mailto:${person.email}`}>{person.email}</a>
+        <div class="hero__cmds contact__cmds">
+          <button class="cmd cmd--primary" type="button" data-copy-email>Copy email <kbd class="key">E</kbd></button>
+          <a class="cmd" href={person.cv} download="Izaan Aamir CV.pdf">Download CV <kbd class="key">D</kbd></a>
+          <a class="cmd" href={person.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+          <a class="cmd" href={person.github} target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in muted">
+      <p>© {year} Izaan Aamir</p>
+      <p>Built with Astro and Three.js. Served by Cloudflare.</p>
+    </div>
+  </footer>
+
+  <CommandPalette />
+</Base>
+
+<style>
+  /* Name drawn in particles; the HTML text stays for screen readers, search and no-WebGL fallback. */
+  .name {
+    font-weight: 800; font-stretch: 112.5%; letter-spacing: -0.06em; line-height: .92;
+    font-size: clamp(3rem, 11.6vw, 12rem); white-space: nowrap; margin-left: -0.05em;
+    transition: color 1.6s ease .5s;
+  }
+  /* a faint solid fill behind the particles keeps the letters easy to read */
+  :global(html.particles-on) [data-ptext] { color: color-mix(in srgb, var(--ink) 11%, transparent); }
+  :global(html.particles-on) [data-ptext]::selection { color: var(--ink); }
+
+  .hero { min-height: 100svh; display: grid; grid-template-rows: 1fr auto; padding-top: 4rem; }
+  .hero__in { display: grid; align-content: center; gap: clamp(2rem, 4vw, 3rem); padding-block: 3rem; }
+  .hero__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem 4rem; align-items: end; }
+  .hero__text { display: grid; gap: 1rem; max-width: 40rem; }
+  .hero__role { font-size: .75rem; }
+  .hero__intro { font-family: var(--serif); font-size: clamp(1.35rem, 1.05rem + 1vw, 1.9rem); line-height: 1.3; letter-spacing: -0.01em; }
+  .hero__cmds { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; max-width: 26rem; }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule-2); margin-bottom: 3.5rem; }
+  .metrics div { display: flex; flex-direction: column-reverse; gap: .4rem; padding: 1.25rem 1.5rem 0 0; }
+  .metrics div + div { padding-left: 1.5rem; border-left: 1px solid var(--rule); }
+  .metrics dt { color: var(--muted); font-size: .6875rem; max-width: 24ch; }
+  .metrics dd { margin: 0; font-size: clamp(1.4rem, 1rem + 1.4vw, 2.2rem); font-weight: 700; font-stretch: 112.5%; letter-spacing: -0.04em; line-height: 1.1; }
+  .metrics div:first-child dd { color: var(--dexter); }
+
+  .section__head { margin-bottom: 0; }
+  .section--sys { padding-bottom: 4rem; }
+
+  /* Projects sit to the right of the galaxy */
+  .repos { display: grid; }
+  .repo-list { display: grid; margin-left: auto; width: min(100%, 46rem); }
+  .repo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .8rem 2rem; padding: 2rem 0; border-bottom: 1px solid var(--rule); }
+  .repo__name { font-size: clamp(1.3rem, 1rem + 1.3vw, 2rem); font-weight: 700; font-stretch: 112.5%; letter-spacing: -0.04em; }
+  .repo__text { grid-column: 1; font-family: var(--serif); font-size: 1.15rem; line-height: 1.45; color: var(--ink-2); max-width: 46ch; }
+  .repo .chips { grid-column: 1; }
+  .repo__link { grid-column: 2; grid-row: 1; align-self: center; font-size: .6875rem; color: var(--muted); }
+  .repo__link:hover { color: var(--accent); }
+
+  .contact { min-height: 100svh; display: grid; align-items: center; padding-block: 6rem 4rem; }
+  .contact__in { display: grid; justify-items: center; text-align: center; gap: 1.75rem; }
+  .name--hello { margin: 0 0 1rem; }
+  .contact__lede { font-family: var(--serif); font-size: clamp(1.2rem, 1rem + .7vw, 1.55rem); line-height: 1.4; max-width: 40ch; color: var(--ink-2); }
+  .contact__mail { font-size: clamp(1rem, .6rem + 2vw, 2rem); font-weight: 600; font-stretch: 108%; letter-spacing: -0.04em; text-decoration: none; border-bottom: 1px solid var(--rule-2); padding-bottom: .2rem; }
+  .contact__mail:hover { border-color: var(--accent); }
+  .contact__cmds { justify-content: center; max-width: none; }
+
+  .foot { border-top: 1px solid var(--rule); }
+  .foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding: 1.75rem 0 3.5rem; font-size: .6875rem; }
+
+  @media (max-width: 900px) {
+    .hero__foot { grid-template-columns: 1fr; }
+    .hero__cmds { justify-content: flex-start; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metrics div + div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .metrics div:nth-child(n + 3) { padding-top: 1.25rem; }
+  }
+  @media (max-width: 640px) {
+    .name { font-size: 23vw; white-space: normal; line-height: .95; }
+    .name--hello { font-size: 21vw; }
+    .repo { grid-template-columns: 1fr; }
+    .repo__link { grid-column: 1; grid-row: auto; }
+    .foot__in { padding-bottom: 1.75rem; }
+  }
+</style>
