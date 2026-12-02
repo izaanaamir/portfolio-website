@@ -85,7 +85,7 @@ export const spans: Span[] = [
     org: 'edu',
     title: 'MSc Computer Engineering',
     where: 'Technical University of Munich',
-    start: '2024-10',
+    start: '2025-10',
     end: null,
     place: 'Munich',
     summary: 'Master’s degree in Computer Engineering, alongside full-time work.',
